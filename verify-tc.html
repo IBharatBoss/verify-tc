@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://real-estate-db-86a1f-default-rtdb.asia-southeast1.firebasedatabase.app; base-uri 'none'; form-action 'none';" />
+  <title>Transfer Certificate Verification</title>
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: rgba(15, 23, 42, 0.1);
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-ring: #a7f3d0;
+      --err: #b91c1c;
+      --err-bg: #fef2f2;
+      --err-ring: #fecaca;
+      --navy: #0e213e;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .top-brand {
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 32px 24px 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      box-shadow: 0 18px 40px -28px rgba(15, 23, 42, 0.2);
+    }
+
+    .badge {
+      width: 68px;
+      height: 68px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 18px;
+      user-select: none;
+    }
+
+    .badge.is-ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border: 2px solid var(--ok-ring);
+    }
+
+    .badge.is-err {
+      background: var(--err-bg);
+      color: var(--err);
+      border: 2px solid var(--err-ring);
+    }
+
+    .badge.is-wait {
+      background: #f1f5f9;
+      color: var(--navy);
+      border: 2px solid #cbd5e1;
+      font-size: 18px;
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.35rem, 4.5vw, 1.65rem);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    h1.is-ok { color: var(--ok); }
+    h1.is-err { color: var(--err); }
+
+    .lead {
+      margin: 8px 0 0;
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: var(--muted);
+      max-width: 36ch;
+    }
+
+    .details {
+      width: 100%;
+      margin-top: 24px;
+      border-top: 1px solid var(--line);
+      text-align: left;
+    }
+
+    .details[hidden] { display: none; }
+
+    .row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .row-k {
+      color: var(--muted);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .row-v {
+      color: var(--ink);
+      font-weight: 700;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .row-v.is-ok { color: var(--ok); }
+    .row-v.is-err { color: var(--err); }
+
+    .note {
+      margin: 18px 0 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .note[hidden] { display: none; }
+
+    .retry-btn {
+      margin-top: 20px;
+      appearance: none;
+      border: 1.5px solid var(--navy);
+      background: var(--navy);
+      color: #ffffff;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      min-height: 44px;
+      padding: 0 24px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .retry-btn:hover { background: #17345e; }
+    .retry-btn[hidden] { display: none; }
+
+    .foot {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    @media (max-width: 440px) {
+      body { padding: 18px 12px; }
+      .panel { padding: 26px 18px 22px; border-radius: 16px; }
+      .badge { width: 60px; height: 60px; font-size: 28px; margin-bottom: 14px; }
+      .row { padding: 9.5px 0; font-size: 13.5px; gap: 12px; }
+    }
+
+    @media (max-width: 330px) {
+      .row { flex-direction: column; gap: 2px; }
+      .row-v { text-align: left; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .badge.is-wait { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="top-brand">Transfer Certificate Verification</div>
+
+    <section class="panel" aria-live="polite">
+      <div id="badge" class="badge is-wait" aria-hidden="true">•••</div>
+      <h1 id="heading">Checking Certificate</h1>
+      <p id="lead" class="lead">Please wait while we verify this certificate record.</p>
+      <div id="details" class="details" hidden></div>
+      <p id="note" class="note" hidden></p>
+      <button id="retryBtn" type="button" class="retry-btn" hidden>Try Again</button>
+    </section>
+
+    <div class="foot">Official record check • Zero login required</div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Single config line: update only this URL when deploying for a different school.
+      var RTDB_BASE_URL = "https://real-estate-db-86a1f-default-rtdb.asia-southeast1.firebasedatabase.app";
+      var TOKEN_RE = /^[A-Za-z0-9_-]{22,40}$/;
+      var CACHE_TTL_MS = 2 * 60 * 1000;
+      var REQUEST_TIMEOUT_MS = 8000;
+      var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+      var badgeEl = document.getElementById("badge");
+      var headingEl = document.getElementById("heading");
+      var leadEl = document.getElementById("lead");
+      var detailsEl = document.getElementById("details");
+      var noteEl = document.getElementById("note");
+      var retryBtn = document.getElementById("retryBtn");
+
+      function formatDateIso(iso) {
+        var m = String(iso || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!m) return String(iso || "").trim();
+        var idx = Number(m[2]) - 1;
+        return m[3] + " " + (MONTHS[idx] || m[2]) + " " + m[1];
+      }
+
+      function formatEpochDate(ms) {
+        var num = Number(ms);
+        if (!Number.isFinite(num) || num <= 0) return "";
+        var d = new Date(num + 5.5 * 60 * 60 * 1000);
+        var day = String(d.getUTCDate()).padStart(2, "0");
+        return day + " " + MONTHS[d.getUTCMonth()] + " " + d.getUTCFullYear();
+      }
+
+      function clearRows() {
+        while (detailsEl.firstChild) detailsEl.removeChild(detailsEl.firstChild);
+      }
+
+      function addRow(label, value, tone) {
+        if (!value) return;
+        var row = document.createElement("div");
+        row.className = "row";
+
+        var k = document.createElement("span");
+        k.className = "row-k";
+        k.textContent = label;
+
+        var v = document.createElement("span");
+        v.className = "row-v" + (tone ? " is-" + tone : "");
+        v.textContent = String(value);
+
+        row.appendChild(k);
+        row.appendChild(v);
+        detailsEl.appendChild(row);
+      }
+
+      function setView(opts) {
+        badgeEl.className = "badge " + opts.badgeClass;
+        badgeEl.textContent = opts.symbol;
+
+        headingEl.className = opts.textClass || "";
+        headingEl.textContent = opts.heading;
+
+        leadEl.textContent = opts.lead;
+
+        clearRows();
+        if (opts.rows && opts.rows.length > 0) {
+          for (var i = 0; i < opts.rows.length; i += 1) {
+            addRow(opts.rows[i][0], opts.rows[i][1], opts.rows[i][2] || "");
+          }
+          detailsEl.hidden = false;
+        } else {
+          detailsEl.hidden = true;
+        }
+
+        if (opts.note) {
+          noteEl.textContent = opts.note;
+          noteEl.hidden = false;
+        } else {
+          noteEl.textContent = "";
+          noteEl.hidden = true;
+        }
+
+        retryBtn.hidden = !opts.canRetry;
+      }
+
+      function readCache(token) {
+        try {
+          var raw = sessionStorage.getItem("tc_v_" + token);
+          if (!raw) return null;
+          var parsed = JSON.parse(raw);
+          if (!parsed || Date.now() - Number(parsed.at || 0) > CACHE_TTL_MS) {
+            sessionStorage.removeItem("tc_v_" + token);
+            return null;
+          }
+          return parsed.data || null;
+        } catch (_e) {
+          return null;
+        }
+      }
+
+      function writeCache(token, data) {
+        try {
+          sessionStorage.setItem("tc_v_" + token, JSON.stringify({ at: Date.now(), data: data }));
+        } catch (_e) {
+          // Ignore storage quota or private browsing restrictions.
+        }
+      }
+
+      function renderRecord(data) {
+        if (!data || typeof data !== "object" || !data.tcNo || !data.student) {
+          setView({
+            badgeClass: "is-err",
+            symbol: "✕",
+            textClass: "is-err",
+            heading: "Certificate Not Found",
+            lead: "No matching Transfer Certificate exists for this QR code. Please check the link or contact the issuing school.",
+            note: "Warning: Do not accept an unverified or altered certificate.",
+            canRetry: false
+          });
+          return;
+        }
+
+        if (data.status === "cancelled") {
+          var cancelRows = [
+            ["Status", "Cancelled", "err"],
+            ["TC Number", data.tcNo],
+            ["School", data.school],
+            ["Student Name", data.student],
+            ["Class", data.className],
+            ["Issued On", formatDateIso(data.issueDate)]
+          ];
+          var cancelledDate = formatEpochDate(data.cancelledAt);
+          if (cancelledDate) cancelRows.push(["Cancelled On", cancelledDate, "err"]);
+
+          setView({
+            badgeClass: "is-err",
+            symbol: "✕",
+            textClass: "is-err",
+            heading: "Certificate Cancelled",
+            lead: "This Transfer Certificate has been officially cancelled by the school and is no longer valid.",
+            rows: cancelRows,
+            note: "Please ask the student for the latest re-issued Transfer Certificate.",
+            canRetry: false
+          });
+          return;
+        }
+
+        if (data.status === "valid") {
+          var validRows = [
+            ["Status", "Valid & Official", "ok"],
+            ["TC Number", data.tcNo],
+            ["School", data.school],
+            ["UDISE+ Code", data.udiseCode || ""],
+            ["Student Name", data.student],
+            ["Class", data.className],
+            ["Session", data.session || ""],
+            ["Issued On", formatDateIso(data.issueDate)]
+          ];
+          setView({
+            badgeClass: "is-ok",
+            symbol: "✓",
+            textClass: "is-ok",
+            heading: "Certificate Verified",
+            lead: "This Transfer Certificate is authentic and officially issued by the school.",
+            rows: validRows,
+            note: "Also confirm the physical signature and rubber seal on the printed certificate.",
+            canRetry: false
+          });
+          return;
+        }
+
+        setView({
+          badgeClass: "is-err",
+          symbol: "✕",
+          textClass: "is-err",
+          heading: "Verification Failed",
+          lead: "This certificate status could not be confirmed. Please contact the issuing school.",
+          canRetry: false
+        });
+      }
+
+      var params = new URLSearchParams(window.location.search || "");
+      var token = String(params.get("t") || "").trim();
+
+      function runVerify(skipCache) {
+        if (!token || !TOKEN_RE.test(token)) {
+          setView({
+            badgeClass: "is-err",
+            symbol: "✕",
+            textClass: "is-err",
+            heading: "Invalid QR Link",
+            lead: "The verification code in this link is missing or damaged. Please scan the printed QR code again.",
+            canRetry: false
+          });
+          return;
+        }
+
+        if (!skipCache) {
+          var cached = readCache(token);
+          if (cached) {
+            renderRecord(cached);
+            return;
+          }
+        }
+
+        setView({
+          badgeClass: "is-wait",
+          symbol: "•••",
+          heading: "Checking Certificate",
+          lead: "Please wait while we verify this certificate record.",
+          canRetry: false
+        });
+
+        var controller = typeof AbortController === "function" ? new AbortController() : null;
+        var timer = controller ? setTimeout(function () { controller.abort(); }, REQUEST_TIMEOUT_MS) : null;
+        var url = RTDB_BASE_URL.replace(/\/+$/, "") + "/tcVerify/" + encodeURIComponent(token) + ".json";
+
+        fetch(url, {
+          method: "GET",
+          credentials: "omit",
+          cache: "no-store",
+          signal: controller ? controller.signal : undefined
+        })
+          .then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          })
+          .then(function (data) {
+            if (data && typeof data === "object") writeCache(token, data);
+            renderRecord(data);
+          })
+          .catch(function () {
+            setView({
+              badgeClass: "is-err",
+              symbol: "✕",
+              textClass: "is-err",
+              heading: "Could Not Verify",
+              lead: "Unable to connect right now. Please check your internet connection and try again.",
+              canRetry: true
+            });
+          })
+          .finally(function () {
+            if (timer !== null) clearTimeout(timer);
+          });
+      }
+
+      retryBtn.addEventListener("click", function () {
+        runVerify(true);
+      });
+
+      runVerify(false);
+    })();
+  </script>
+</body>
+</html>
